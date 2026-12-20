@@ -2,6 +2,8 @@
 
 A personal website built with HTML, CSS, and vanilla JavaScript. Instrument Serif and Familjen Grotesk are self-hosted; their SIL Open Font Licenses are in `public/fonts/`. No production dependencies or frontend build step.
 
+The visual layout follows [Paco Coursey's personal site](https://paco.me/): a narrow text column, compact horizontally scrolling project/experience columns, system light/dark colors, and a simple footer. Personal content and the chosen font pairing are Ziheng's; Instrument Serif supplies italic emphasis and Familjen Grotesk supplies headings and body text.
+
 ## Run locally
 
 Use Node.js 24, then run:

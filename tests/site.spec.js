@@ -25,11 +25,32 @@ for (const width of [1440, 1024, 768, 390, 320]) test(`readable layout without h
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(page.getByRole('heading', { name: 'Selected work' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.fonts.check('16px "Familjen Grotesk"'))).toBe(true);
-  expect(await page.evaluate(() => document.fonts.check('48px "Instrument Serif"'))).toBe(true);
+  expect(await page.evaluate(() => document.fonts.check('italic 17px "Instrument Serif"'))).toBe(true);
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
   if ([1440, 390].includes(width)) await page.screenshot({ path: `/private/tmp/ziheng-website-${width}.png`, fullPage: true });
+});
+
+test('the reference-style columns scroll by keyboard on a narrow screen without moving the page sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const columns = page.getByRole('region', { name: 'Building, projects, and experience' });
+  await columns.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => columns.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('system dark mode keeps the same content and readable foreground', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ziheng Wang');
+  expect(await page.evaluate(() => {
+    const style = getComputedStyle(document.body);
+    return style.color !== style.backgroundColor && getComputedStyle(document.documentElement).colorScheme === 'dark';
+  })).toBe(true);
+  await page.screenshot({ path: '/private/tmp/ziheng-website-dark.png', fullPage: true });
 });
 
 test('music transitions clear old artwork and links and render titles as plain text', async ({ page }) => {

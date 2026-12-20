@@ -2,6 +2,8 @@
 
 Status: approved by the user on 2026-12-20; execute using Superpowers executing-plans.
 
+Latest visual amendment, 2026-12-20: the user replaced the Henry/Paco blend with Paco Coursey's current layout and styling exactly, except for the chosen fonts. This supersedes the earlier visual and section-layout proposals below. Keep Ziheng's own identity/content, use Familjen Grotesk for the small sans-serif text and Instrument Serif for italic emphasis. Match the reference's 640px content width, 128px desktop/64px mobile top spacing, 16px/28px body type, 192px columns with 32px gaps, horizontally scrolling columns on narrow screens, monochrome system light/dark palettes, subtle entrance animation and scroll blur, compact Now/Connect sections, and a 48px footer. Condense experience entries to organization, role, and dates. Retain the existing automatic Spotify behavior and private token storage. No new dependencies or backend changes are needed.
+
 ## Intent
 
 A concise personal website that introduces Ziheng, shows what he is doing and building, and makes it easy to explore his work and contact him. It should feel personal and typographically expressive while remaining quick to scan.
