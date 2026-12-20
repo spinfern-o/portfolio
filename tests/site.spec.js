@@ -111,3 +111,14 @@ test('visibility changes do not overlap a pending Spotify request', async ({ pag
   finish();
   await expect(page.getByTestId('listening')).toContainText('Now playing');
 });
+
+test('refreshing the same track preserves keyboard focus', async ({ page }) => {
+  await page.clock.install();
+  await page.route('**/api/spotify', route => route.fulfill({ json: music }));
+  await page.goto('/');
+  const song = page.getByTestId('listening').getByRole('link');
+  await song.focus();
+  await expect(song).toBeFocused();
+  await page.clock.runFor(60_000);
+  await expect(song).toBeFocused();
+});

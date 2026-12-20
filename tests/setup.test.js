@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createPreviewServer } from '../scripts/dev.mjs';
 import { connectSpotify } from '../scripts/spotify-connect.mjs';
+import { setImmediate } from 'node:timers/promises';
 
 test('preview serves only public assets and the safe Spotify endpoint', async t => {
   const old = { ...process.env };
@@ -30,6 +31,42 @@ test('preview serves only public assets and the safe Spotify endpoint', async t 
   assert.equal((await fetch(base + '/api/spotify', { method: 'POST' })).status, 405);
 });
 
+test('accepting a valid OAuth callback ends the consent deadline before token exchange', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'portfolio-oauth-deadline-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const old = { ...process.env };
+  process.env.SPOTIFY_CLIENT_ID = 'test-client';
+  process.env.SPOTIFY_CLIENT_SECRET = 'test-secret';
+  process.env.UPSTASH_REDIS_REST_URL = 'https://test.upstash.io';
+  process.env.UPSTASH_REDIS_REST_TOKEN = 'test-store-token';
+  t.after(() => { process.env = old; });
+  let publish;
+  const authorization = new Promise(resolve => { publish = resolve; });
+  t.mock.method(console, 'log', value => {
+    if (String(value).startsWith('https://accounts.spotify.com/authorize?')) publish(new URL(value));
+  });
+  const originalFetch = globalThis.fetch;
+  let completeExchange;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (String(url).startsWith('http://127.0.0.1:')) return originalFetch(url, options);
+    if (String(url) === 'https://test.upstash.io') return Response.json({ result: JSON.parse(options.body)[0] === 'EVAL' ? 1 : 'OK' });
+    await new Promise(resolve => { completeExchange = resolve; });
+    return Response.json({ refresh_token: 'test-refresh' });
+  });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const result = connectSpotify(join(dir, '.env.local')).then(() => null, error => error);
+  const authURL = await authorization;
+  t.mock.timers.tick(179_000);
+  const callback = new URL('http://127.0.0.1:8888/callback');
+  callback.search = new URLSearchParams({ code: 'valid-code', state: authURL.searchParams.get('state') });
+  const response = fetch(callback);
+  while (!completeExchange) await setImmediate();
+  t.mock.timers.tick(2000);
+  completeExchange();
+  assert.equal((await response).status, 200);
+  assert.equal(await result, null);
+});
+
 for (const succeeds of [false, true]) test(`OAuth validates state and ${succeeds ? 'saves tokens privately while preserving other configuration' : 'preserves existing credentials if exchange fails'}`, async t => {
   const dir = await mkdtemp(join(tmpdir(), 'portfolio-oauth-'));
   const envPath = join(dir, '.env.local');
@@ -39,11 +76,14 @@ for (const succeeds of [false, true]) test(`OAuth validates state and ${succeeds
   const old = { ...process.env };
   process.env.SPOTIFY_CLIENT_ID = 'test-client';
   process.env.SPOTIFY_CLIENT_SECRET = 'test-secret';
+  process.env.UPSTASH_REDIS_REST_URL = 'https://test.upstash.io';
+  process.env.UPSTASH_REDIS_REST_TOKEN = 'test-store-token';
   t.after(() => { process.env = old; });
   const originalFetch = globalThis.fetch;
   let exchangeCalls = 0;
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     if (String(url).startsWith('http://127.0.0.1:')) return originalFetch(url, options);
+    if (String(url) === 'https://test.upstash.io') return Response.json({ result: JSON.parse(options.body)[0] === 'EVAL' ? 1 : 'OK' });
     exchangeCalls++;
     assert.equal(String(url), 'https://accounts.spotify.com/api/token');
     assert.equal(options.body.get('redirect_uri'), 'http://127.0.0.1:8888/callback');

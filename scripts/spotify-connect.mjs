@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { readFile, writeFile, rename, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { saveRefreshToken } from '../lib/spotify-tokens.js';
 
 const redirectURI = 'http://127.0.0.1:8888/callback';
 
@@ -33,6 +34,7 @@ export async function connectSpotify(envFile = resolve('.env.local')) {
         return;
       }
       exchanging = true;
+      clearTimeout(timer);
       try {
         const response = await fetch('https://accounts.spotify.com/api/token', {
           method: 'POST',
@@ -43,6 +45,7 @@ export async function connectSpotify(envFile = resolve('.env.local')) {
         if (!response.ok) throw new Error('Token exchange failed.');
         const { refresh_token: refreshToken } = await response.json();
         if (typeof refreshToken !== 'string' || !refreshToken || /[\r\n]/.test(refreshToken)) throw new Error('Missing refresh token.');
+        await saveRefreshToken(refreshToken, AbortSignal.timeout(12_000));
         let existing = '';
         try { existing = await readFile(envFile, 'utf8'); }
         catch (error) { if (error.code !== 'ENOENT') throw error; }

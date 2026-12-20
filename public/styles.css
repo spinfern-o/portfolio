@@ -65,6 +65,7 @@ h2 { font-size: clamp(48px, 5.2vw, 72px); line-height: 1.07; letter-spacing: -.0
 .timeline li:last-child { border-bottom: 0; padding-bottom: 0; }
 .timeline h4 { font-weight: 500; font-size: 16px; }
 .timeline p, .timeline-date { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.timeline .timeline-summary { font-size: 14px; margin-top: 8px; max-width: 400px; }
 .timeline-date { flex-shrink: 0; padding-top: 3px; }
 .work-heading { display: flex; justify-content: space-between; align-items: flex-end; }
 .section-aside { color: var(--muted); font-size: 13px; line-height: 1.7; padding-bottom: 3px; }

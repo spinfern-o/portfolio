@@ -7,7 +7,11 @@ function safeURL(value, origin) {
   catch { return false; }
 }
 
+let previousListening;
 function renderListening(data) {
+  const signature = JSON.stringify(data);
+  if (signature === previousListening) return;
+  previousListening = signature;
   listening.replaceChildren();
   const track = data?.track;
   const valid = ['playing', 'recent'].includes(data?.status) && track &&

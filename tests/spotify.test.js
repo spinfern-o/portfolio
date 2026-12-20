@@ -12,18 +12,30 @@ const publicTrack = { title: 'A Walk', artist: 'Tycho', image: 'https://i.scdn.c
 
 async function request(t, { current = { is_playing: true, item: track }, recent = { items: [{ track }] }, status = 200, configured = true, tokenStatus = 200, method = 'GET', reject = false } = {}) {
   const old = { ...process.env };
-  for (const key of ['SPOTIFY_CLIENT_ID', 'SPOTIFY_CLIENT_SECRET', 'SPOTIFY_REFRESH_TOKEN']) {
+  for (const key of ['SPOTIFY_CLIENT_ID', 'SPOTIFY_CLIENT_SECRET', 'SPOTIFY_REFRESH_TOKEN', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']) {
     if (configured) process.env[key] = 'private-test-value';
     else delete process.env[key];
   }
+  if (configured) process.env.UPSTASH_REDIS_REST_URL = 'https://test.upstash.io';
   t.after(() => { process.env = old; });
+  let stored;
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     if (reject) throw new Error('private upstream detail');
     assert.ok(options.signal, 'upstream calls must have a timeout');
+    if (String(url) === 'https://test.upstash.io') {
+      const [command, , value, ...args] = JSON.parse(options.body);
+      if (command === 'GET') return Response.json({ result: stored || null });
+      if (command === 'SET') {
+        if (!args.includes('NX')) stored = value;
+        return Response.json({ result: 'OK' });
+      }
+      if (command === 'EVAL') return Response.json({ result: 1 });
+      assert.fail('Unexpected private storage command');
+    }
     if (String(url) === 'https://accounts.spotify.com/api/token') {
       assert.equal(options.method, 'POST');
       assert.equal(options.body.get('grant_type'), 'refresh_token');
-      return Response.json({ access_token: 'private-access-token' }, { status: tokenStatus });
+      return Response.json({ access_token: 'private-access-token', expires_in: 3600 }, { status: tokenStatus });
     }
     assert.equal(options.headers.Authorization, 'Bearer private-access-token');
     if (String(url) === 'https://api.spotify.com/v1/me/player/currently-playing') {
