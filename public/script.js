@@ -1,6 +1,4 @@
 const listening = document.querySelector('#listening');
-const year = document.querySelector('#year');
-if (year) year.textContent = new Date().getFullYear();
 
 function safeURL(value, origin) {
   try { return typeof value === 'string' && new URL(value).origin === origin; }

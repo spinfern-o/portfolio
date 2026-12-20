@@ -9,7 +9,6 @@
   --text: #3a3a3a;
   --muted: #646464;
   --faint: #767676;
-  --line: #e0e0e0;
   --underline: #bbbbbb;
   --selection: #e8e8e8;
   --page-top: 128px;
@@ -27,7 +26,7 @@ em { font: italic 400 17px/normal var(--serif); color: var(--foreground); }
 a { color: inherit; text-decoration: underline; text-decoration-color: var(--underline); text-underline-offset: 2.5px; text-decoration-thickness: 1px; transition: text-decoration-color .24s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 a:hover { color: var(--foreground); text-decoration-color: var(--foreground); }
 a:focus-visible { outline: 2px solid var(--foreground); outline-offset: 4px; border-radius: 2px; }
-main { width: min(var(--content-width), calc(100% - 48px)); min-height: calc(100svh - 48px); margin: 0 auto; padding: var(--page-top) 0; }
+main { width: min(var(--content-width), calc(100% - 48px)); min-height: 100svh; margin: 0 auto; padding: var(--page-top) 0; }
 main:focus-visible { outline: 2px solid var(--foreground); outline-offset: 8px; }
 section, h1, h2, h3 { scroll-margin-top: 64px; }
 .prose > :not(:last-child) { margin-bottom: 28px; }
@@ -55,9 +54,6 @@ section, h1, h2, h3 { scroll-margin-top: 64px; }
 .track-state { color: var(--muted); font-size: 14px; line-height: 20px; margin-bottom: 2px; }
 .track-link { display: block; color: var(--foreground); line-height: 24px; overflow-wrap: anywhere; }
 .track-artist { color: var(--muted); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
-footer { height: 48px; border-top: 1px solid var(--line); }
-.footer-inner { width: min(var(--content-width), calc(100% - 48px)); height: 100%; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; color: var(--faint); font-size: 14px; line-height: 20px; }
-#year { font-variant-numeric: tabular-nums; }
 .scroll-blur { position: fixed; top: 0; left: 0; right: 0; height: min(96px, var(--page-top)); z-index: 1; pointer-events: none; user-select: none; opacity: .95; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent); mask-image: linear-gradient(to bottom, #000 25%, transparent); }
 .scroll-blur::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, var(--background), transparent); }
 .skip-link { position: fixed; z-index: 2; top: 12px; left: 12px; transform: translateY(-200%); padding: 8px 16px; background: var(--foreground); color: var(--background); }
@@ -70,7 +66,7 @@ footer { height: 48px; border-top: 1px solid var(--line); }
   .columns-viewport { -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 80%, transparent); mask-image: linear-gradient(to right, transparent, #000 24px, #000 80%, transparent); }
 }
 @media (prefers-color-scheme: dark) {
-  :root { color-scheme: dark; --background: #1a1a1a; --foreground: #f2f2f2; --text: #e5e5e5; --muted: #a0a0a0; --faint: #a0a0a0; --line: #2e2e2e; --underline: #505050; --selection: #343434; }
+  :root { color-scheme: dark; --background: #1a1a1a; --foreground: #f2f2f2; --text: #e5e5e5; --muted: #a0a0a0; --faint: #a0a0a0; --underline: #505050; --selection: #343434; }
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-enter] { animation: enter .6s both; }
