@@ -5,7 +5,7 @@ export default defineConfig({
   testMatch: '**/*.spec.js',
   use: { baseURL: 'http://127.0.0.1:4173', reducedMotion: 'reduce', channel: 'chrome' },
   webServer: {
-    command: 'python3 -m http.server 4173 --bind 127.0.0.1 --directory public',
+    command: 'node scripts/dev.mjs',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: false,
   },
